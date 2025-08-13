@@ -6,43 +6,16 @@ Create an always-on-top transparent overlay window that can be positioned anywhe
 ## Implementation Tasks
 
 ### 1. Electron Window Configuration
-- [ ] Update `src/main.ts` to configure overlay window properties using BrowserWindow
-- [ ] Set window properties:
+- [x] Update `src/main.ts` to configure overlay window properties using BrowserWindow
+- [x] Set window properties:
   - `alwaysOnTop: true`
   - `transparent: true`
   - `frame: false`
   - `skipTaskbar: true`
   - `focusable: false` (when in click-through mode)
-- [ ] Add window size and position configuration
-- [ ] Implement window state persistence across app restarts
-- [ ] Create window creation and management functions
-
-### 2. Transparent Window Implementation
-- [ ] Create `src/components/OverlayWindow.tsx` component
-- [ ] Implement transparent background with CSS `background: transparent`
-- [ ] Add backdrop filter for glass effect: `backdrop-filter: blur(10px)`
-- [ ] Create semi-transparent content area with opacity controls
-- [ ] Implement dynamic transparency adjustment based on user preference
-- [ ] Add window border and shadow styling for visibility
-- [ ] Create window corner radius and styling options
-
-### 3. Always-On-Top Functionality
-- [ ] Implement `src/services/window-manager.ts` for window management using Electron APIs
-- [ ] Create function to set window always-on-top state using BrowserWindow.setAlwaysOnTop
-- [ ] Add window z-index management to ensure overlay stays on top
-- [ ] Implement window focus handling to prevent stealing focus
-- [ ] Create window stacking order management
-- [ ] Add window visibility toggle functionality
-- [ ] Implement window minimize/restore behavior
-
-### 4. Click-Through Implementation
-- [ ] Create `src/services/click-through.ts` for click-through management
-- [ ] Implement click-through toggle function using Electron's setIgnoreMouseEvents
-- [ ] Add mouse event passthrough when click-through is enabled
-- [ ] Create keyboard shortcut for toggling click-through mode
-- [ ] Implement click-through status indicator in UI
-- [ ] Add click-through mode persistence across sessions
-- [ ] Create click-through mode for specific window regions
+- [x] Add window size and position configuration
+- [x] Implement window state persistence across app restarts
+- [x] Create window creation and management functions
 
 ### 5. Window Positioning System
 - [ ] Create `src/services/window-positioning.ts` for position management
