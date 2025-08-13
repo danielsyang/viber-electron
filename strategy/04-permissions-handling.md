@@ -1,27 +1,22 @@
 # Permissions Handling Strategy
 
 ## Overview
-Implement comprehensive permission management for screen recording, microphone access, and system audio capture across different platforms while ensuring compliance with platform-specific guidelines.
+Implement comprehensive permission management for screen recording, microphone access, and system audio capture across different platforms while ensuring compliance with platform-specific guidelines using Electron's permission APIs.
 
 ## Implementation Tasks
 
-### 1. Tauri Permissions Configuration
-- [ ] Update `src-tauri/Cargo.toml` to include required permission dependencies
-- [ ] Modify `src-tauri/tauri.conf.json` to declare required permissions:
-  - `screen-capture`
-  - `microphone`
-  - `desktop-capture`
-  - `system-audio`
-  - `all`
-- [ ] Update `src-tauri/capabilities/default.json` with detailed permission declarations
-- [ ] Add platform-specific permission configurations
+### 1. Electron Permissions Configuration
+- [ ] Update `package.json` to include required permission declarations
+- [ ] Modify `forge.config.ts` to declare required permissions and capabilities
+- [ ] Add platform-specific permission configurations for macOS
 - [ ] Create permission validation schema
 - [ ] Implement permission requirement documentation
+- [ ] Configure app manifest for required permissions
 
 ### 2. macOS Permissions Implementation
 - [ ] Create `src/services/permissions/macos.ts` for macOS-specific permissions
-- [ ] Implement screen recording permission request using `NSScreenCapture`
-- [ ] Add microphone permission request using `AVCaptureDevice`
+- [ ] Implement screen recording permission request using Electron's systemPreferences
+- [ ] Add microphone permission request using Electron's systemPreferences
 - [ ] Create system audio permission request for audio capture
 - [ ] Implement accessibility permission request for enhanced features
 - [ ] Add permission status checking for all required permissions
@@ -30,8 +25,8 @@ Implement comprehensive permission management for screen recording, microphone a
 
 ### 3. Windows Permissions Implementation
 - [ ] Create `src/services/permissions/windows.ts` for Windows-specific permissions
-- [ ] Implement screen capture permission using Windows Graphics Capture API
-- [ ] Add microphone permission request using Windows Media APIs
+- [ ] Implement screen capture permission using Electron's desktopCapturer API
+- [ ] Add microphone permission request using Electron's systemPreferences
 - [ ] Create system audio permission for loopback capture
 - [ ] Implement UAC (User Account Control) handling for elevated permissions
 - [ ] Add permission status checking for Windows-specific APIs
@@ -60,7 +55,7 @@ Implement comprehensive permission management for screen recording, microphone a
 
 ### 6. Permission Status Management
 - [ ] Create `src/services/permission-manager.ts` for centralized permission management
-- [ ] Implement permission status checking for all required permissions
+- [ ] Implement permission status checking for all required permissions using Electron APIs
 - [ ] Add permission status caching to improve performance
 - [ ] Create permission status change detection
 - [ ] Implement permission status synchronization across app

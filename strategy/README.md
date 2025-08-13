@@ -5,7 +5,7 @@ This folder contains detailed implementation strategies for building an AI assis
 
 ## Core Requirements
 1. **AI Model Integration** - Google AI Studio (Gemini) and OpenAI APIs
-2. **Screen & Audio Capture** - Platform-specific capture functionality
+2. **Screen & Audio Capture** - Platform-specific capture functionality using Electron APIs
 3. **Transparent Overlay** - Always-on-top window with click-through capability
 4. **Permissions Handling** - Cross-platform permission management
 
@@ -20,15 +20,15 @@ This folder contains detailed implementation strategies for building an AI assis
 - Error handling and performance optimization
 
 ### 2. [Screen & Audio Capture](./02-screen-audio-capture.md)
-- Tauri permissions setup
-- Platform-specific capture implementation
+- Electron permissions setup
+- Platform-specific capture implementation using Electron APIs
 - OCR and text extraction
 - Audio transcription
 - Data processing pipeline
 - Performance optimization and storage
 
 ### 3. [Transparent Overlay](./03-transparent-overlay.md)
-- Tauri window configuration
+- Electron window configuration
 - Always-on-top functionality
 - Click-through implementation
 - Window positioning and resizing
@@ -44,7 +44,7 @@ This folder contains detailed implementation strategies for building an AI assis
 
 ### 5. [Project Setup](./05-project-setup.md)
 - Project structure and dependencies
-- Tauri and TypeScript configuration
+- Electron and TypeScript configuration
 - State management and styling
 - Development tools and testing
 - Security and performance setup
@@ -53,12 +53,12 @@ This folder contains detailed implementation strategies for building an AI assis
 
 ### Phase 1: Foundation (Week 1-2)
 1. Complete project setup and configuration
-2. Implement basic Tauri window with transparent overlay
+2. Implement basic Electron window with transparent overlay
 3. Set up AI model integration with basic API calls
 4. Create permission request system
 
 ### Phase 2: Core Features (Week 3-4)
-1. Implement screen capture functionality
+1. Implement screen capture functionality using Electron APIs
 2. Add audio capture and transcription
 3. Create AI response display system
 4. Implement click-through functionality
@@ -77,11 +77,12 @@ This folder contains detailed implementation strategies for building an AI assis
 
 ## Technology Stack
 - **Frontend**: React + TypeScript
-- **Desktop Framework**: Tauri (Rust + Web Technologies)
+- **Desktop Framework**: Electron (Node.js + Web Technologies)
 - **AI Services**: Google AI Studio (Gemini), OpenAI
 - **Styling**: Tailwind CSS
 - **State Management**: Zustand
 - **Testing**: Vitest + Testing Library
+- **Build Tool**: Electron Forge + Vite
 
 ## Key Features
 - Real-time AI assistance during meetings

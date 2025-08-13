@@ -1,25 +1,22 @@
 # Screen & Audio Capture Strategy
 
 ## Overview
-Implement platform-specific screen and audio capture functionality to provide contextual information to the AI model.
+Implement platform-specific screen and audio capture functionality to provide contextual information to the AI model using Electron APIs and native modules.
 
 ## Implementation Tasks
 
-### 1. Tauri Permissions Setup
-- [ ] Update `src-tauri/tauri.conf.json` to include required permissions:
-  - `screen-capture`
-  - `microphone`
-  - `desktop-capture`
-  - `system-audio`
-- [ ] Add platform-specific permission declarations in `capabilities/default.json`
-- [ ] Create permission request dialogs for macOS
-- [ ] Implement permission status checking functions
+### 1. Electron Permissions Setup
+- [ ] Update `forge.config.ts` to include required permissions and capabilities
+- [ ] Add platform-specific permission declarations in main process
+- [ ] Create permission request dialogs for macOS, Windows, and Linux
+- [ ] Implement permission status checking functions using Electron APIs
 - [ ] Add permission denial handling and user guidance
+- [ ] Configure app manifest for required permissions
 
 ### 2. Screen Capture Implementation
-- [ ] Install Tauri screen capture plugin: `npm install @tauri-apps/plugin-screen-capture`
+- [ ] Install screen capture dependencies: `npm install electron-screen-capture`
 - [ ] Create `src/services/screen-capture.ts` service file
-- [ ] Implement primary display capture function
+- [ ] Implement primary display capture function using Electron's desktopCapturer API
 - [ ] Add multi-monitor support for all connected displays
 - [ ] Create screen region selection functionality
 - [ ] Implement screen capture with configurable frame rate (1-30 FPS)
@@ -28,10 +25,10 @@ Implement platform-specific screen and audio capture functionality to provide co
 - [ ] Implement screen capture storage management
 
 ### 3. Audio Capture Implementation
-- [ ] Install Tauri audio capture plugin: `npm install @tauri-apps/plugin-audio-capture`
+- [ ] Install audio capture dependencies: `npm install node-microphone`
 - [ ] Create `src/services/audio-capture.ts` service file
-- [ ] Implement system audio capture for macOS using SystemAudioDump
-- [ ] Add microphone input capture functionality
+- [ ] Implement system audio capture for macOS using native modules
+- [ ] Add microphone input capture functionality using Web Audio API
 - [ ] Create audio device selection interface
 - [ ] Implement audio level monitoring and visualization
 - [ ] Add audio capture with configurable sample rate (16kHz, 44.1kHz, 48kHz)
@@ -39,7 +36,7 @@ Implement platform-specific screen and audio capture functionality to provide co
 - [ ] Implement audio format conversion (WAV, MP3, FLAC)
 
 ### 4. Platform-Specific Audio Handling
-- [ ] Create `src/services/audio/macos.ts` for macOS audio capture
+- [ ] Create `src/services/audio/macos.ts` for macOS audio capture using native modules
 - [ ] Implement `src/services/audio/windows.ts` for Windows loopback capture
 - [ ] Add `src/services/audio/linux.ts` for Linux microphone capture
 - [ ] Create platform detection and routing logic
@@ -69,7 +66,7 @@ Implement platform-specific screen and audio capture functionality to provide co
 ### 7. Audio Transcription
 - [ ] Install Web Speech API polyfill: `npm install web-speech-api`
 - [ ] Create `src/services/transcription.ts` for audio-to-text conversion
-- [ ] Implement real-time speech recognition
+- [ ] Implement real-time speech recognition using Web Speech API
 - [ ] Add speaker diarization for multiple voices
 - [ ] Create transcription accuracy improvement with context
 - [ ] Implement transcription result caching
@@ -96,7 +93,7 @@ Implement platform-specific screen and audio capture functionality to provide co
 
 ### 10. Storage and Management
 - [ ] Create `src/services/storage.ts` for capture data management
-- [ ] Implement local storage for capture sessions
+- [ ] Implement local storage for capture sessions using Electron's app.getPath
 - [ ] Add capture session indexing and search
 - [ ] Create capture data cleanup and retention policies
 - [ ] Implement capture export functionality (video, audio, text)

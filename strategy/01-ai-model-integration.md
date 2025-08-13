@@ -9,7 +9,7 @@ Integrate Google AI Studio (Gemini) and OpenAI APIs for real-time AI assistance 
 - [ ] Create environment configuration file `.env` in project root
 - [ ] Add `.env` to `.gitignore` to prevent API key exposure
 - [ ] Create API key input component in React UI
-- [ ] Implement secure storage of API keys using Tauri's secure storage
+- [ ] Implement secure storage of API keys using Electron's safeStorage API
 - [ ] Add API key validation function to check key format and validity
 - [ ] Create API key management settings page in the application
 

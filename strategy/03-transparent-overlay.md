@@ -1,16 +1,16 @@
 # Transparent Overlay Strategy
 
 ## Overview
-Create an always-on-top transparent overlay window that can be positioned anywhere on screen and supports click-through functionality.
+Create an always-on-top transparent overlay window that can be positioned anywhere on screen and supports click-through functionality using Electron's BrowserWindow API.
 
 ## Implementation Tasks
 
-### 1. Tauri Window Configuration
-- [ ] Update `src-tauri/tauri.conf.json` to configure overlay window properties
+### 1. Electron Window Configuration
+- [ ] Update `src/main.ts` to configure overlay window properties using BrowserWindow
 - [ ] Set window properties:
   - `alwaysOnTop: true`
   - `transparent: true`
-  - `decorations: false`
+  - `frame: false`
   - `skipTaskbar: true`
   - `focusable: false` (when in click-through mode)
 - [ ] Add window size and position configuration
@@ -27,8 +27,8 @@ Create an always-on-top transparent overlay window that can be positioned anywhe
 - [ ] Create window corner radius and styling options
 
 ### 3. Always-On-Top Functionality
-- [ ] Implement `src/services/window-manager.ts` for window management
-- [ ] Create function to set window always-on-top state
+- [ ] Implement `src/services/window-manager.ts` for window management using Electron APIs
+- [ ] Create function to set window always-on-top state using BrowserWindow.setAlwaysOnTop
 - [ ] Add window z-index management to ensure overlay stays on top
 - [ ] Implement window focus handling to prevent stealing focus
 - [ ] Create window stacking order management
@@ -37,7 +37,7 @@ Create an always-on-top transparent overlay window that can be positioned anywhe
 
 ### 4. Click-Through Implementation
 - [ ] Create `src/services/click-through.ts` for click-through management
-- [ ] Implement click-through toggle function using Tauri commands
+- [ ] Implement click-through toggle function using Electron's setIgnoreMouseEvents
 - [ ] Add mouse event passthrough when click-through is enabled
 - [ ] Create keyboard shortcut for toggling click-through mode
 - [ ] Implement click-through status indicator in UI
@@ -81,7 +81,7 @@ Create an always-on-top transparent overlay window that can be positioned anywhe
 - [ ] Create settings access button
 
 ### 9. Keyboard Shortcuts
-- [ ] Implement `src/services/keyboard-shortcuts.ts` for shortcut management
+- [ ] Implement `src/services/keyboard-shortcuts.ts` for shortcut management using Electron's globalShortcut
 - [ ] Create Ctrl/Cmd + Arrow Keys for window movement
 - [ ] Add Ctrl/Cmd + M for click-through toggle
 - [ ] Implement Ctrl/Cmd + \ for close/back functionality
@@ -91,7 +91,7 @@ Create an always-on-top transparent overlay window that can be positioned anywhe
 
 ### 10. Window State Management
 - [ ] Create `src/services/window-state.ts` for state management
-- [ ] Implement window state persistence using Tauri storage
+- [ ] Implement window state persistence using Electron's app.getPath and fs
 - [ ] Add window state restoration on app startup
 - [ ] Create window state backup and recovery
 - [ ] Implement window state synchronization across multiple windows
@@ -99,7 +99,7 @@ Create an always-on-top transparent overlay window that can be positioned anywhe
 - [ ] Create window state migration for app updates
 
 ### 11. Multi-Monitor Support
-- [ ] Implement `src/services/multi-monitor.ts` for monitor management
+- [ ] Implement `src/services/multi-monitor.ts` for monitor management using Electron's screen API
 - [ ] Create window positioning relative to specific monitors
 - [ ] Add monitor detection and enumeration
 - [ ] Implement window state per monitor
