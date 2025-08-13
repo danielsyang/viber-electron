@@ -1,6 +1,7 @@
 import { app, BrowserWindow } from "electron";
 import path from "node:path";
 import started from "electron-squirrel-startup";
+import { permissionsService } from "./services/permissions";
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
@@ -39,10 +40,41 @@ const createWindow = () => {
   mainWindow.webContents.openDevTools();
 };
 
+/**
+ * Initialize permissions for the application
+ * Requests screen recording and microphone permissions immediately on startup
+ */
+const initializePermissions = async () => {
+  try {
+    console.log("Initializing permissions...");
+
+    // Request all required permissions
+    const permissionResults = await permissionsService.requestAllPermissions();
+
+    console.log("Permission initialization complete:", permissionResults);
+
+    // Check if all permissions were granted
+    const hasAllPermissions = await permissionsService.hasAllPermissions();
+
+    if (!hasAllPermissions) {
+      console.log(
+        "Not all permissions were granted. Some features may be limited."
+      );
+    } else {
+      console.log("All permissions granted successfully.");
+    }
+  } catch (error) {
+    console.error("Error initializing permissions:", error);
+  }
+};
+
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
-app.on("ready", () => {
+app.on("ready", async () => {
+  // Initialize permissions immediately when app starts
+  await initializePermissions();
+
   // Create main window as semi-transparent overlay
   createWindow();
 });

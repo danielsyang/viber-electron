@@ -76,12 +76,9 @@ This folder contains detailed implementation strategies for building an AI assis
 4. Add documentation and deployment
 
 ## Technology Stack
-- **Frontend**: React + TypeScript
+- **Frontend**: Vanilla JS
 - **Desktop Framework**: Electron (Node.js + Web Technologies)
-- **AI Services**: Google AI Studio (Gemini), OpenAI
-- **Styling**: Tailwind CSS
-- **State Management**: Zustand
-- **Testing**: Vitest + Testing Library
+- **AI Services**: OpenAI
 - **Build Tool**: Electron Forge + Vite
 
 ## Key Features

@@ -6,12 +6,12 @@ Implement platform-specific screen and audio capture functionality to provide co
 ## Implementation Tasks
 
 ### 1. Electron Permissions Setup
-- [ ] Update `forge.config.ts` to include required permissions and capabilities
-- [ ] Add platform-specific permission declarations in main process
-- [ ] Create permission request dialogs for macOS, Windows, and Linux
-- [ ] Implement permission status checking functions using Electron APIs
-- [ ] Add permission denial handling and user guidance
-- [ ] Configure app manifest for required permissions
+- [x] Update `forge.config.ts` to include required permissions and capabilities
+- [x] Add platform-specific permission declarations in main process
+- [x] Create permission request dialogs for macOS, Windows, and Linux
+- [x] Implement permission status checking functions using Electron APIs
+- [x] Add permission denial handling and user guidance
+- [x] Configure app manifest for required permissions
 
 ### 2. Screen Capture Implementation
 - [ ] Install screen capture dependencies: `npm install electron-screen-capture`
