@@ -4,6 +4,7 @@ import started from "electron-squirrel-startup";
 import { permissionsService } from "./services/permissions";
 import { screenCaptureService } from "./services/screen-capture";
 
+
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
   app.quit();
@@ -109,6 +110,80 @@ const setupIPCHandlers = () => {
   ipcMain.handle('cleanup-old-images', async (event, maxAgeInDays: number) => {
     return await screenCaptureService.cleanupOldImages(maxAgeInDays);
   });
+
+  // Audio capture IPC handlers - handled in renderer process
+  ipcMain.handle('start-audio-capture', async () => {
+    console.log("Audio capture start requested from renderer");
+    return true; // Success - actual capture handled in renderer
+  });
+
+  ipcMain.handle('stop-audio-capture', async () => {
+    console.log("Audio capture stop requested from renderer");
+    return true; // Success - actual capture handled in renderer
+  });
+
+  ipcMain.handle('pause-audio-capture', async () => {
+    console.log("Audio capture pause requested from renderer");
+    return true; // Success - actual capture handled in renderer
+  });
+
+  ipcMain.handle('resume-audio-capture', async () => {
+    console.log("Audio capture resume requested from renderer");
+    return true; // Success - actual capture handled in renderer
+  });
+
+  ipcMain.handle('get-audio-capture-status', () => {
+    // Return mock status since actual capture is in renderer
+    return {
+      isCapturing: false,
+      frameCount: 0,
+      sampleRate: 44100,
+      audioDirectory: "audio",
+      audioLevel: 0
+    };
+  });
+
+  ipcMain.handle('get-captured-audio-files', async () => {
+    // Return empty array since files are handled in renderer
+    return [];
+  });
+
+  ipcMain.handle('get-audio-devices', async () => {
+    // Return empty array since devices are handled in renderer
+    return [];
+  });
+
+  ipcMain.handle('save-audio-file', async (event, filename: string, audioData: number[]) => {
+    try {
+      console.log(`Saving audio file: ${filename}`);
+      
+      // Import fs and path for file operations
+      const fs = require('fs');
+      const path = require('path');
+      
+      // Create audio directory in user data folder
+      const audioDir = path.join(app.getPath("userData"), "audio");
+      if (!fs.existsSync(audioDir)) {
+        fs.mkdirSync(audioDir, { recursive: true });
+      }
+      
+      // Create full file path
+      const filePath = path.join(audioDir, filename);
+      
+      // Convert audio data back to Buffer and write to file
+      const buffer = Buffer.from(audioData);
+      fs.writeFileSync(filePath, buffer);
+      
+      console.log(`Audio file saved successfully: ${filePath}`);
+      
+      return { success: true, filePath };
+    } catch (error) {
+      console.error('Error saving audio file:', error);
+      return { success: false, error: error.message };
+    }
+  });
+
+
 
   // Permissions IPC handlers
   ipcMain.handle('check-screen-recording-permission', async () => {

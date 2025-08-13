@@ -25,15 +25,14 @@ Implement platform-specific screen and audio capture functionality to provide co
 - [x] Implement screen capture storage management
 
 ### 3. Audio Capture Implementation
-- [ ] Install audio capture dependencies: `npm install node-microphone`
-- [ ] Create `src/services/audio-capture.ts` service file
-- [ ] Implement system audio capture for macOS using native modules
-- [ ] Add microphone input capture functionality using Web Audio API
-- [ ] Create audio device selection interface
-- [ ] Implement audio level monitoring and visualization
-- [ ] Add audio capture with configurable sample rate (16kHz, 44.1kHz, 48kHz)
-- [ ] Create audio capture pause/resume functionality
-- [ ] Implement audio format conversion (WAV, MP3, FLAC)
+- [x] Create `src/services/audio-capture.ts` service file
+- [x] Implement system audio capture for macOS using native modules
+- [x] Add microphone input capture functionality using Web Audio API
+- [x] Create audio device selection interface
+- [x] Implement audio level monitoring and visualization
+- [x] Add audio capture with configurable sample rate (16kHz, 44.1kHz, 48kHz)
+- [x] Create audio capture pause/resume functionality
+- [x] Implement audio format conversion (WAV, MP3, FLAC)
 
 ### 4. Platform-Specific Audio Handling
 - [ ] Create `src/services/audio/macos.ts` for macOS audio capture using native modules

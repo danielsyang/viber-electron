@@ -27,6 +27,7 @@
  */
 
 import './index.css';
+import { startCombinedAudioCapture, stopAudioCapture, getAudioDevices, getAudioLevel } from './renderer-audio';
 
 console.log('👋 This message is being logged by "renderer.ts", included via Vite');
 
@@ -46,6 +47,15 @@ declare global {
       getCapturedImages: () => Promise<string[]>;
       cleanupOldImages: (maxAgeInDays: number) => Promise<number>;
       
+
+      startAudioCapture: () => Promise<boolean>;
+      stopAudioCapture: () => Promise<boolean>;
+      pauseAudioCapture: () => Promise<boolean>;
+      resumeAudioCapture: () => Promise<boolean>;
+      getAudioCaptureStatus: () => Promise<any>;
+      getCapturedAudioFiles: () => Promise<string[]>;
+      getAudioDevices: () => Promise<any[]>;
+      
       // Permission service methods
       checkScreenRecordingPermission: () => Promise<boolean>;
       checkMicrophonePermission: () => Promise<boolean>;
@@ -63,15 +73,18 @@ declare global {
 class ScreenCaptureUI {
   private statusElement: HTMLElement | null = null;
   private controlsElement: HTMLElement | null = null;
+  private audioStatusElement: HTMLElement | null = null;
+  private audioControlsElement: HTMLElement | null = null;
 
   constructor() {
     this.initializeUI();
     this.setupEventListeners();
     this.updateStatus();
+    this.updateAudioStatus();
   }
 
   private initializeUI(): void {
-    // Create status display
+    // Create screen capture status display
     this.statusElement = document.createElement('div');
     this.statusElement.id = 'capture-status';
     this.statusElement.style.cssText = `
@@ -88,7 +101,7 @@ class ScreenCaptureUI {
     `;
     document.body.appendChild(this.statusElement);
 
-    // Create controls
+    // Create screen capture controls
     this.controlsElement = document.createElement('div');
     this.controlsElement.id = 'capture-controls';
     this.controlsElement.style.cssText = `
@@ -115,10 +128,54 @@ class ScreenCaptureUI {
       </div>
     `;
     document.body.appendChild(this.controlsElement);
+
+    // Create audio capture status display
+    this.audioStatusElement = document.createElement('div');
+    this.audioStatusElement.id = 'audio-capture-status';
+    this.audioStatusElement.style.cssText = `
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      padding: 10px;
+      border-radius: 5px;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      z-index: 1000;
+    `;
+    document.body.appendChild(this.audioStatusElement);
+
+    // Create audio capture controls
+    this.audioControlsElement = document.createElement('div');
+    this.audioControlsElement.id = 'audio-capture-controls';
+    this.audioControlsElement.style.cssText = `
+      position: fixed;
+      top: 60px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.8);
+      color: white;
+      padding: 10px;
+      border-radius: 5px;
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      z-index: 1000;
+    `;
+    this.audioControlsElement.innerHTML = `
+      <div style="margin-bottom: 10px;">
+        <button id="start-audio-capture" style="margin-right: 5px; padding: 5px 10px;">Start Audio</button>
+        <button id="stop-audio-capture" style="margin-right: 5px; padding: 5px 10px;">Stop Audio</button>
+      </div>
+      <div>
+        <button id="get-audio-devices" style="margin-right: 5px; padding: 5px 10px;">Get Devices</button>
+        <button id="check-audio-status" style="padding: 5px 10px;">Check Status</button>
+      </div>
+    `;
+    document.body.appendChild(this.audioControlsElement);
   }
 
   private setupEventListeners(): void {
-    // Single screenshot
+    // Screen capture event listeners
     document.getElementById('capture-single')?.addEventListener('click', async () => {
       try {
         console.log('Taking single screenshot...');
@@ -134,7 +191,6 @@ class ScreenCaptureUI {
       }
     });
 
-    // Start continuous capture
     document.getElementById('start-capture')?.addEventListener('click', async () => {
       try {
         console.log('Starting continuous capture...');
@@ -150,7 +206,6 @@ class ScreenCaptureUI {
       }
     });
 
-    // Stop continuous capture
     document.getElementById('stop-capture')?.addEventListener('click', async () => {
       try {
         console.log('Stopping continuous capture...');
@@ -166,7 +221,6 @@ class ScreenCaptureUI {
       }
     });
 
-    // Check permissions
     document.getElementById('check-permissions')?.addEventListener('click', async () => {
       try {
         console.log('Checking permissions...');
@@ -178,7 +232,6 @@ class ScreenCaptureUI {
       }
     });
 
-    // Cleanup old images
     document.getElementById('cleanup-images')?.addEventListener('click', async () => {
       try {
         console.log('Cleaning up old images...');
@@ -189,6 +242,60 @@ class ScreenCaptureUI {
         console.error('Error cleaning up images:', error);
       }
     });
+
+    // Audio capture event listeners
+    document.getElementById('start-audio-capture')?.addEventListener('click', async () => {
+      try {
+        console.log('Starting audio capture...');
+        const result = await startCombinedAudioCapture();
+        if (result) {
+          console.log('Audio capture started');
+          this.updateAudioStatus();
+          
+          // Start periodic status updates
+          this.startAudioStatusUpdates();
+        } else {
+          console.error('Failed to start audio capture');
+        }
+      } catch (error) {
+        console.error('Error starting audio capture:', error);
+      }
+    });
+
+    document.getElementById('stop-audio-capture')?.addEventListener('click', async () => {
+      try {
+        console.log('Stopping audio capture...');
+        stopAudioCapture();
+        console.log('Audio capture stopped');
+        this.updateAudioStatus();
+      } catch (error) {
+        console.error('Error stopping audio capture:', error);
+      }
+    });
+
+    document.getElementById('get-audio-devices')?.addEventListener('click', async () => {
+      try {
+        console.log('Getting audio devices...');
+        const devices = await getAudioDevices();
+        console.log('Audio devices:', devices);
+        this.updateAudioStatus();
+      } catch (error) {
+        console.error('Error getting audio devices:', error);
+      }
+    });
+
+    document.getElementById('check-audio-status')?.addEventListener('click', async () => {
+      try {
+        console.log('Checking audio status...');
+        const status = await window.electronAPI.getAudioCaptureStatus();
+        console.log('Audio status:', status);
+        this.updateAudioStatus();
+      } catch (error) {
+        console.error('Error checking audio status:', error);
+      }
+    });
+
+
   }
 
   private async updateStatus(): Promise<void> {
@@ -214,6 +321,37 @@ class ScreenCaptureUI {
         this.statusElement.innerHTML = '<div><strong>Error updating status</strong></div>';
       }
     }
+  }
+
+  private async updateAudioStatus(): Promise<void> {
+    try {
+      const status = await window.electronAPI.getAudioCaptureStatus();
+      const audioFiles = await window.electronAPI.getCapturedAudioFiles();
+      const audioLevel = getAudioLevel();
+
+      if (this.audioStatusElement) {
+        this.audioStatusElement.innerHTML = `
+          <div><strong>Audio Capture Status</strong></div>
+          <div>Capturing: ${status.isCapturing ? 'Yes' : 'No'}</div>
+          <div>Frames: ${status.frameCount}</div>
+          <div>Sample Rate: ${status.sampleRate}Hz</div>
+          <div>Audio Level: ${audioLevel}%</div>
+          <div>Audio Files: ${audioFiles.length}</div>
+        `;
+      }
+    } catch (error) {
+      console.error('Error updating audio status:', error);
+      if (this.audioStatusElement) {
+        this.audioStatusElement.innerHTML = '<div><strong>Error updating audio status</strong></div>';
+      }
+    }
+  }
+
+  private startAudioStatusUpdates(): void {
+    // Update audio status every 100ms for real-time audio level display
+    setInterval(() => {
+      this.updateAudioStatus();
+    }, 100);
   }
 }
 

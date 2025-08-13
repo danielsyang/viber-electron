@@ -20,6 +20,16 @@ contextBridge.exposeInMainWorld('electronAPI', {
   getCapturedImages: () => ipcRenderer.invoke('get-captured-images'),
   cleanupOldImages: (maxAgeInDays: number) => ipcRenderer.invoke('cleanup-old-images', maxAgeInDays),
   
+        // Audio capture service methods
+  startAudioCapture: () => ipcRenderer.invoke('start-audio-capture'),
+  stopAudioCapture: () => ipcRenderer.invoke('stop-audio-capture'),
+  pauseAudioCapture: () => ipcRenderer.invoke('pause-audio-capture'),
+  resumeAudioCapture: () => ipcRenderer.invoke('resume-audio-capture'),
+  getAudioCaptureStatus: () => ipcRenderer.invoke('get-audio-capture-status'),
+  getCapturedAudioFiles: () => ipcRenderer.invoke('get-captured-audio-files'),
+  getAudioDevices: () => ipcRenderer.invoke('get-audio-devices'),
+  saveAudioFile: (filename: string, audioData: number[]) => ipcRenderer.invoke('save-audio-file', filename, audioData),
+  
   // Permission service methods
   checkScreenRecordingPermission: () => ipcRenderer.invoke('check-screen-recording-permission'),
   checkMicrophonePermission: () => ipcRenderer.invoke('check-microphone-permission'),
