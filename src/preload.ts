@@ -1,2 +1,32 @@
+import { contextBridge, ipcRenderer } from 'electron';
+
 // See the Electron documentation for details on how to use preload scripts:
 // https://www.electronjs.org/docs/latest/tutorial/process-model#preload-scripts
+
+// Expose protected methods that allow the renderer process to use
+// the ipcRenderer without exposing the entire object
+contextBridge.exposeInMainWorld('electronAPI', {
+  // Screen capture APIs
+  captureFrame: (dataURL: string) => ipcRenderer.send('capture-frame', dataURL),
+  
+  // Screen capture service methods
+  getScreenSources: () => ipcRenderer.invoke('get-screen-sources'),
+  captureScreenshot: () => ipcRenderer.invoke('capture-screenshot'),
+  startCapture: () => ipcRenderer.invoke('start-capture'),
+  stopCapture: () => ipcRenderer.invoke('stop-capture'),
+  pauseCapture: () => ipcRenderer.invoke('pause-capture'),
+  resumeCapture: () => ipcRenderer.invoke('resume-capture'),
+  getCaptureStatus: () => ipcRenderer.invoke('get-capture-status'),
+  getCapturedImages: () => ipcRenderer.invoke('get-captured-images'),
+  cleanupOldImages: (maxAgeInDays: number) => ipcRenderer.invoke('cleanup-old-images', maxAgeInDays),
+  
+  // Permission service methods
+  checkScreenRecordingPermission: () => ipcRenderer.invoke('check-screen-recording-permission'),
+  checkMicrophonePermission: () => ipcRenderer.invoke('check-microphone-permission'),
+  requestScreenRecordingPermission: () => ipcRenderer.invoke('request-screen-recording-permission'),
+  requestMicrophonePermission: () => ipcRenderer.invoke('request-microphone-permission'),
+  requestAllPermissions: () => ipcRenderer.invoke('request-all-permissions'),
+  checkAllPermissions: () => ipcRenderer.invoke('check-all-permissions'),
+  hasAllPermissions: () => ipcRenderer.invoke('has-all-permissions'),
+  attemptScreenRecordingPermission: () => ipcRenderer.invoke('attempt-screen-recording-permission'),
+});

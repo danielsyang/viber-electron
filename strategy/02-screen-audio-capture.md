@@ -14,15 +14,15 @@ Implement platform-specific screen and audio capture functionality to provide co
 - [x] Configure app manifest for required permissions
 
 ### 2. Screen Capture Implementation
-- [ ] Install screen capture dependencies: `npm install electron-screen-capture`
-- [ ] Create `src/services/screen-capture.ts` service file
-- [ ] Implement primary display capture function using Electron's desktopCapturer API
-- [ ] Add multi-monitor support for all connected displays
-- [ ] Create screen region selection functionality
-- [ ] Implement screen capture with configurable frame rate (1-30 FPS)
-- [ ] Add screen capture quality settings (low, medium, high)
-- [ ] Create screen capture pause/resume functionality
-- [ ] Implement screen capture storage management
+- [x] Install screen capture dependencies: `npm install electron-screen-capture`
+- [x] Create `src/services/screen-capture.ts` service file
+- [x] Implement primary display capture function using Electron's desktopCapturer API
+- [x] Add multi-monitor support for all connected displays
+- [x] Create screen region selection functionality
+- [x] Implement screen capture with configurable frame rate (1-30 FPS)
+- [x] Add screen capture quality settings (low, medium, high)
+- [x] Create screen capture pause/resume functionality
+- [x] Implement screen capture storage management
 
 ### 3. Audio Capture Implementation
 - [ ] Install audio capture dependencies: `npm install node-microphone`

@@ -1,7 +1,8 @@
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, ipcMain } from "electron";
 import path from "node:path";
 import started from "electron-squirrel-startup";
 import { permissionsService } from "./services/permissions";
+import { screenCaptureService } from "./services/screen-capture";
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
@@ -68,10 +69,88 @@ const initializePermissions = async () => {
   }
 };
 
+/**
+ * Set up IPC handlers for screen capture and permissions
+ */
+const setupIPCHandlers = () => {
+  // Screen capture IPC handlers
+  ipcMain.handle('get-screen-sources', async () => {
+    return await screenCaptureService.getScreenSources();
+  });
+
+  ipcMain.handle('capture-screenshot', async () => {
+    return await screenCaptureService.captureScreenshot();
+  });
+
+  ipcMain.handle('start-capture', async () => {
+    return await screenCaptureService.startCapture();
+  });
+
+  ipcMain.handle('stop-capture', async () => {
+    return await screenCaptureService.stopCapture();
+  });
+
+  ipcMain.handle('pause-capture', async () => {
+    return await screenCaptureService.pauseCapture();
+  });
+
+  ipcMain.handle('resume-capture', async () => {
+    return await screenCaptureService.resumeCapture();
+  });
+
+  ipcMain.handle('get-capture-status', () => {
+    return screenCaptureService.getCaptureStatus();
+  });
+
+  ipcMain.handle('get-captured-images', async () => {
+    return await screenCaptureService.getCapturedImages();
+  });
+
+  ipcMain.handle('cleanup-old-images', async (event, maxAgeInDays: number) => {
+    return await screenCaptureService.cleanupOldImages(maxAgeInDays);
+  });
+
+  // Permissions IPC handlers
+  ipcMain.handle('check-screen-recording-permission', async () => {
+    return await permissionsService.checkScreenRecordingPermission();
+  });
+
+  ipcMain.handle('check-microphone-permission', async () => {
+    return await permissionsService.checkMicrophonePermission();
+  });
+
+  ipcMain.handle('request-screen-recording-permission', async () => {
+    return await permissionsService.requestScreenRecordingPermission();
+  });
+
+  ipcMain.handle('request-microphone-permission', async () => {
+    return await permissionsService.requestMicrophonePermission();
+  });
+
+  ipcMain.handle('request-all-permissions', async () => {
+    return await permissionsService.requestAllPermissions();
+  });
+
+  ipcMain.handle('check-all-permissions', async () => {
+    return await permissionsService.checkAllPermissions();
+  });
+
+  ipcMain.handle('has-all-permissions', async () => {
+    return await permissionsService.hasAllPermissions();
+  });
+
+  ipcMain.handle('attempt-screen-recording-permission', async () => {
+    return await permissionsService.attemptScreenRecordingPermission();
+  });
+};
+
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
 app.on("ready", async () => {
+  // Set up IPC handlers
+  setupIPCHandlers();
+
   // Initialize permissions immediately when app starts
   await initializePermissions();
 
