@@ -26,10 +26,17 @@
  * ```
  */
 
-import './index.css';
-import { startCombinedAudioCapture, stopAudioCapture, getAudioDevices, getAudioLevel } from './renderer-audio';
+import "./index.css";
+import {
+  startCombinedAudioCapture,
+  stopAudioCapture,
+  getAudioDevices,
+  getAudioLevel,
+} from "./renderer-audio";
 
-console.log('👋 This message is being logged by "renderer.ts", included via Vite');
+console.log(
+  '👋 This message is being logged by "renderer.ts", included via Vite'
+);
 
 // Declare the electronAPI interface
 declare global {
@@ -46,7 +53,6 @@ declare global {
       getCaptureStatus: () => Promise<any>;
       getCapturedImages: () => Promise<string[]>;
       cleanupOldImages: (maxAgeInDays: number) => Promise<number>;
-      
 
       startAudioCapture: () => Promise<boolean>;
       stopAudioCapture: () => Promise<boolean>;
@@ -55,16 +61,37 @@ declare global {
       getAudioCaptureStatus: () => Promise<any>;
       getCapturedAudioFiles: () => Promise<string[]>;
       getAudioDevices: () => Promise<any[]>;
-      
+
       // Permission service methods
       checkScreenRecordingPermission: () => Promise<boolean>;
       checkMicrophonePermission: () => Promise<boolean>;
       requestScreenRecordingPermission: () => Promise<boolean>;
       requestMicrophonePermission: () => Promise<boolean>;
-      requestAllPermissions: () => Promise<{screenRecording: boolean, microphone: boolean}>;
-      checkAllPermissions: () => Promise<{screenRecording: boolean, microphone: boolean}>;
+      requestAllPermissions: () => Promise<{
+        screenRecording: boolean;
+        microphone: boolean;
+      }>;
+      checkAllPermissions: () => Promise<{
+        screenRecording: boolean;
+        microphone: boolean;
+      }>;
       hasAllPermissions: () => Promise<boolean>;
       attemptScreenRecordingPermission: () => Promise<boolean>;
+
+      // OpenAI API key management
+      getOpenAIAPIKey: () => Promise<string | undefined>;
+      hasOpenAIAPIKey: () => Promise<boolean>;
+      initializeOpenAIClient: () => Promise<boolean>;
+
+      // OpenAI response generation
+      generateOpenAIResponse: (
+        context: string,
+        prompt: string
+      ) => Promise<{ success: boolean; response?: string; error?: string }>;
+      generateOpenAIStreamingResponse: (
+        context: string,
+        prompt: string
+      ) => Promise<{ success: boolean; response?: string; error?: string }>;
     };
   }
 }
@@ -81,12 +108,13 @@ class ScreenCaptureUI {
     this.setupEventListeners();
     this.updateStatus();
     this.updateAudioStatus();
+    this.checkOpenAIStatus();
   }
 
   private initializeUI(): void {
     // Create screen capture status display
-    this.statusElement = document.createElement('div');
-    this.statusElement.id = 'capture-status';
+    this.statusElement = document.createElement("div");
+    this.statusElement.id = "capture-status";
     this.statusElement.style.cssText = `
       position: fixed;
       top: 10px;
@@ -102,8 +130,8 @@ class ScreenCaptureUI {
     document.body.appendChild(this.statusElement);
 
     // Create screen capture controls
-    this.controlsElement = document.createElement('div');
-    this.controlsElement.id = 'capture-controls';
+    this.controlsElement = document.createElement("div");
+    this.controlsElement.id = "capture-controls";
     this.controlsElement.style.cssText = `
       position: fixed;
       top: 60px;
@@ -130,8 +158,8 @@ class ScreenCaptureUI {
     document.body.appendChild(this.controlsElement);
 
     // Create audio capture status display
-    this.audioStatusElement = document.createElement('div');
-    this.audioStatusElement.id = 'audio-capture-status';
+    this.audioStatusElement = document.createElement("div");
+    this.audioStatusElement.id = "audio-capture-status";
     this.audioStatusElement.style.cssText = `
       position: fixed;
       top: 10px;
@@ -147,8 +175,8 @@ class ScreenCaptureUI {
     document.body.appendChild(this.audioStatusElement);
 
     // Create audio capture controls
-    this.audioControlsElement = document.createElement('div');
-    this.audioControlsElement.id = 'audio-capture-controls';
+    this.audioControlsElement = document.createElement("div");
+    this.audioControlsElement.id = "audio-capture-controls";
     this.audioControlsElement.style.cssText = `
       position: fixed;
       top: 60px;
@@ -176,126 +204,142 @@ class ScreenCaptureUI {
 
   private setupEventListeners(): void {
     // Screen capture event listeners
-    document.getElementById('capture-single')?.addEventListener('click', async () => {
-      try {
-        console.log('Taking single screenshot...');
-        const result = await window.electronAPI.captureScreenshot();
-        if (result) {
-          console.log('Screenshot saved:', result);
-          this.updateStatus();
-        } else {
-          console.error('Failed to capture screenshot');
+    document
+      .getElementById("capture-single")
+      ?.addEventListener("click", async () => {
+        try {
+          console.log("Taking single screenshot...");
+          const result = await window.electronAPI.captureScreenshot();
+          if (result) {
+            console.log("Screenshot saved:", result);
+            this.updateStatus();
+          } else {
+            console.error("Failed to capture screenshot");
+          }
+        } catch (error) {
+          console.error("Error capturing screenshot:", error);
         }
-      } catch (error) {
-        console.error('Error capturing screenshot:', error);
-      }
-    });
+      });
 
-    document.getElementById('start-capture')?.addEventListener('click', async () => {
-      try {
-        console.log('Starting continuous capture...');
-        const result = await window.electronAPI.startCapture();
-        if (result) {
-          console.log('Continuous capture started');
-          this.updateStatus();
-        } else {
-          console.error('Failed to start capture');
+    document
+      .getElementById("start-capture")
+      ?.addEventListener("click", async () => {
+        try {
+          console.log("Starting continuous capture...");
+          const result = await window.electronAPI.startCapture();
+          if (result) {
+            console.log("Continuous capture started");
+            this.updateStatus();
+          } else {
+            console.error("Failed to start capture");
+          }
+        } catch (error) {
+          console.error("Error starting capture:", error);
         }
-      } catch (error) {
-        console.error('Error starting capture:', error);
-      }
-    });
+      });
 
-    document.getElementById('stop-capture')?.addEventListener('click', async () => {
-      try {
-        console.log('Stopping continuous capture...');
-        const result = await window.electronAPI.stopCapture();
-        if (result) {
-          console.log('Continuous capture stopped');
-          this.updateStatus();
-        } else {
-          console.error('Failed to stop capture');
+    document
+      .getElementById("stop-capture")
+      ?.addEventListener("click", async () => {
+        try {
+          console.log("Stopping continuous capture...");
+          const result = await window.electronAPI.stopCapture();
+          if (result) {
+            console.log("Continuous capture stopped");
+            this.updateStatus();
+          } else {
+            console.error("Failed to stop capture");
+          }
+        } catch (error) {
+          console.error("Error stopping capture:", error);
         }
-      } catch (error) {
-        console.error('Error stopping capture:', error);
-      }
-    });
+      });
 
-    document.getElementById('check-permissions')?.addEventListener('click', async () => {
-      try {
-        console.log('Checking permissions...');
-        const permissions = await window.electronAPI.checkAllPermissions();
-        console.log('Permissions:', permissions);
-        this.updateStatus();
-      } catch (error) {
-        console.error('Error checking permissions:', error);
-      }
-    });
+    document
+      .getElementById("check-permissions")
+      ?.addEventListener("click", async () => {
+        try {
+          console.log("Checking permissions...");
+          const permissions = await window.electronAPI.checkAllPermissions();
+          console.log("Permissions:", permissions);
+          this.updateStatus();
+        } catch (error) {
+          console.error("Error checking permissions:", error);
+        }
+      });
 
-    document.getElementById('cleanup-images')?.addEventListener('click', async () => {
-      try {
-        console.log('Cleaning up old images...');
-        const deletedCount = await window.electronAPI.cleanupOldImages(7); // 7 days
-        console.log(`Cleaned up ${deletedCount} old images`);
-        this.updateStatus();
-      } catch (error) {
-        console.error('Error cleaning up images:', error);
-      }
-    });
+    document
+      .getElementById("cleanup-images")
+      ?.addEventListener("click", async () => {
+        try {
+          console.log("Cleaning up old images...");
+          const deletedCount = await window.electronAPI.cleanupOldImages(7); // 7 days
+          console.log(`Cleaned up ${deletedCount} old images`);
+          this.updateStatus();
+        } catch (error) {
+          console.error("Error cleaning up images:", error);
+        }
+      });
 
     // Audio capture event listeners
-    document.getElementById('start-audio-capture')?.addEventListener('click', async () => {
-      try {
-        console.log('Starting audio capture...');
-        const result = await startCombinedAudioCapture();
-        if (result) {
-          console.log('Audio capture started');
-          this.updateAudioStatus();
-          
-          // Start periodic status updates
-          this.startAudioStatusUpdates();
-        } else {
-          console.error('Failed to start audio capture');
+    document
+      .getElementById("start-audio-capture")
+      ?.addEventListener("click", async () => {
+        try {
+          console.log("Starting audio capture...");
+          const result = await startCombinedAudioCapture();
+          if (result) {
+            console.log("Audio capture started");
+            this.updateAudioStatus();
+
+            // Start periodic status updates
+            this.startAudioStatusUpdates();
+          } else {
+            console.error("Failed to start audio capture");
+          }
+        } catch (error) {
+          console.error("Error starting audio capture:", error);
         }
-      } catch (error) {
-        console.error('Error starting audio capture:', error);
-      }
-    });
+      });
 
-    document.getElementById('stop-audio-capture')?.addEventListener('click', async () => {
-      try {
-        console.log('Stopping audio capture...');
-        stopAudioCapture();
-        console.log('Audio capture stopped');
-        this.updateAudioStatus();
-      } catch (error) {
-        console.error('Error stopping audio capture:', error);
-      }
-    });
+    document
+      .getElementById("stop-audio-capture")
+      ?.addEventListener("click", async () => {
+        try {
+          console.log("Stopping audio capture...");
+          stopAudioCapture();
+          console.log("Audio capture stopped");
+          this.updateAudioStatus();
+        } catch (error) {
+          console.error("Error stopping audio capture:", error);
+        }
+      });
 
-    document.getElementById('get-audio-devices')?.addEventListener('click', async () => {
-      try {
-        console.log('Getting audio devices...');
-        const devices = await getAudioDevices();
-        console.log('Audio devices:', devices);
-        this.updateAudioStatus();
-      } catch (error) {
-        console.error('Error getting audio devices:', error);
-      }
-    });
+    document
+      .getElementById("get-audio-devices")
+      ?.addEventListener("click", async () => {
+        try {
+          console.log("Getting audio devices...");
+          const devices = await getAudioDevices();
+          console.log("Audio devices:", devices);
+          this.updateAudioStatus();
+        } catch (error) {
+          console.error("Error getting audio devices:", error);
+        }
+      });
 
-    document.getElementById('check-audio-status')?.addEventListener('click', async () => {
-      try {
-        console.log('Checking audio status...');
-        const status = await window.electronAPI.getAudioCaptureStatus();
-        console.log('Audio status:', status);
-        this.updateAudioStatus();
-      } catch (error) {
-        console.error('Error checking audio status:', error);
-      }
-    });
-
-
+    document
+      .getElementById("check-audio-status")
+      ?.addEventListener("click", async () => {
+        try {
+          console.log("Checking audio status...");
+          const status = await window.electronAPI.getAudioCaptureStatus();
+          console.log("Audio status:", status);
+          this.updateAudioStatus();
+        } catch (error) {
+          console.error("Error checking audio status:", error);
+        }
+      });
   }
 
   private async updateStatus(): Promise<void> {
@@ -307,18 +351,19 @@ class ScreenCaptureUI {
       if (this.statusElement) {
         this.statusElement.innerHTML = `
           <div><strong>Screen Capture Status</strong></div>
-          <div>Capturing: ${status.isCapturing ? 'Yes' : 'No'}</div>
+          <div>Capturing: ${status.isCapturing ? "Yes" : "No"}</div>
           <div>Frames: ${status.frameCount}</div>
           <div>FPS: ${status.frameRate}</div>
-          <div>Screen Permission: ${permissions.screenRecording ? '✓' : '✗'}</div>
-          <div>Microphone Permission: ${permissions.microphone ? '✓' : '✗'}</div>
+          <div>Screen Permission: ${permissions.screenRecording ? "✓" : "✗"}</div>
+          <div>Microphone Permission: ${permissions.microphone ? "✓" : "✗"}</div>
           <div>Images: ${images.length}</div>
         `;
       }
     } catch (error) {
-      console.error('Error updating status:', error);
+      console.error("Error updating status:", error);
       if (this.statusElement) {
-        this.statusElement.innerHTML = '<div><strong>Error updating status</strong></div>';
+        this.statusElement.innerHTML =
+          "<div><strong>Error updating status</strong></div>";
       }
     }
   }
@@ -332,7 +377,7 @@ class ScreenCaptureUI {
       if (this.audioStatusElement) {
         this.audioStatusElement.innerHTML = `
           <div><strong>Audio Capture Status</strong></div>
-          <div>Capturing: ${status.isCapturing ? 'Yes' : 'No'}</div>
+          <div>Capturing: ${status.isCapturing ? "Yes" : "No"}</div>
           <div>Frames: ${status.frameCount}</div>
           <div>Sample Rate: ${status.sampleRate}Hz</div>
           <div>Audio Level: ${audioLevel}%</div>
@@ -340,10 +385,54 @@ class ScreenCaptureUI {
         `;
       }
     } catch (error) {
-      console.error('Error updating audio status:', error);
+      console.error("Error updating audio status:", error);
       if (this.audioStatusElement) {
-        this.audioStatusElement.innerHTML = '<div><strong>Error updating audio status</strong></div>';
+        this.audioStatusElement.innerHTML =
+          "<div><strong>Error updating audio status</strong></div>";
       }
+    }
+  }
+
+  private async checkOpenAIStatus(): Promise<void> {
+    try {
+      const hasAPIKey = await window.electronAPI.hasOpenAIAPIKey();
+      const isInitialized = await window.electronAPI.initializeOpenAIClient();
+
+      console.log("OpenAI Status:", { hasAPIKey, isInitialized });
+
+      if (hasAPIKey && isInitialized) {
+        console.log("OpenAI API key found and client ready");
+
+        // Test OpenAI response generation with sample context
+        await this.testOpenAIResponse();
+      } else {
+        console.warn("OpenAI API key not found or client not initialized");
+      }
+    } catch (error) {
+      console.error("Error checking OpenAI status:", error);
+    }
+  }
+
+  private async testOpenAIResponse(): Promise<void> {
+    try {
+      console.log("Testing OpenAI response generation...");
+
+      const sampleContext =
+        "Screen capture shows a code editor with TypeScript files. Audio transcript: 'I need help with this function implementation.'";
+      const samplePrompt = "What can you see in the context?";
+
+      const result = await window.electronAPI.generateOpenAIResponse(
+        sampleContext,
+        samplePrompt
+      );
+
+      if (result.success && result.response) {
+        console.log("OpenAI test response:", result.response);
+      } else {
+        console.error("OpenAI test failed:", result.error);
+      }
+    } catch (error) {
+      console.error("Error testing OpenAI response:", error);
     }
   }
 
@@ -356,6 +445,6 @@ class ScreenCaptureUI {
 }
 
 // Initialize the UI when the page loads
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener("DOMContentLoaded", () => {
   new ScreenCaptureUI();
 });

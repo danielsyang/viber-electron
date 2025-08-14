@@ -1,9 +1,19 @@
 import { app, BrowserWindow, ipcMain } from "electron";
 import path from "node:path";
 import started from "electron-squirrel-startup";
+import dotenv from "dotenv";
 import { permissionsService } from "./services/permissions";
 import { screenCaptureService } from "./services/screen-capture";
+import {
+  getOpenAIAPIKey,
+  hasOpenAIAPIKey,
+  initializeOpenAIClient,
+  generateResponse,
+  generateStreamingResponse,
+} from "./services/openai";
 
+// Load environment variables from .env file
+dotenv.config();
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
@@ -75,148 +85,196 @@ const initializePermissions = async () => {
  */
 const setupIPCHandlers = () => {
   // Screen capture IPC handlers
-  ipcMain.handle('get-screen-sources', async () => {
+  ipcMain.handle("get-screen-sources", async () => {
     return await screenCaptureService.getScreenSources();
   });
 
-  ipcMain.handle('capture-screenshot', async () => {
+  ipcMain.handle("capture-screenshot", async () => {
     return await screenCaptureService.captureScreenshot();
   });
 
-  ipcMain.handle('start-capture', async () => {
+  ipcMain.handle("start-capture", async () => {
     return await screenCaptureService.startCapture();
   });
 
-  ipcMain.handle('stop-capture', async () => {
+  ipcMain.handle("stop-capture", async () => {
     return await screenCaptureService.stopCapture();
   });
 
-  ipcMain.handle('pause-capture', async () => {
+  ipcMain.handle("pause-capture", async () => {
     return await screenCaptureService.pauseCapture();
   });
 
-  ipcMain.handle('resume-capture', async () => {
+  ipcMain.handle("resume-capture", async () => {
     return await screenCaptureService.resumeCapture();
   });
 
-  ipcMain.handle('get-capture-status', () => {
+  ipcMain.handle("get-capture-status", () => {
     return screenCaptureService.getCaptureStatus();
   });
 
-  ipcMain.handle('get-captured-images', async () => {
+  ipcMain.handle("get-captured-images", async () => {
     return await screenCaptureService.getCapturedImages();
   });
 
-  ipcMain.handle('cleanup-old-images', async (event, maxAgeInDays: number) => {
+  ipcMain.handle("cleanup-old-images", async (event, maxAgeInDays: number) => {
     return await screenCaptureService.cleanupOldImages(maxAgeInDays);
   });
 
   // Audio capture IPC handlers - handled in renderer process
-  ipcMain.handle('start-audio-capture', async () => {
+  ipcMain.handle("start-audio-capture", async () => {
     console.log("Audio capture start requested from renderer");
     return true; // Success - actual capture handled in renderer
   });
 
-  ipcMain.handle('stop-audio-capture', async () => {
+  ipcMain.handle("stop-audio-capture", async () => {
     console.log("Audio capture stop requested from renderer");
     return true; // Success - actual capture handled in renderer
   });
 
-  ipcMain.handle('pause-audio-capture', async () => {
+  ipcMain.handle("pause-audio-capture", async () => {
     console.log("Audio capture pause requested from renderer");
     return true; // Success - actual capture handled in renderer
   });
 
-  ipcMain.handle('resume-audio-capture', async () => {
+  ipcMain.handle("resume-audio-capture", async () => {
     console.log("Audio capture resume requested from renderer");
     return true; // Success - actual capture handled in renderer
   });
 
-  ipcMain.handle('get-audio-capture-status', () => {
+  ipcMain.handle("get-audio-capture-status", () => {
     // Return mock status since actual capture is in renderer
     return {
       isCapturing: false,
       frameCount: 0,
       sampleRate: 44100,
       audioDirectory: "audio",
-      audioLevel: 0
+      audioLevel: 0,
     };
   });
 
-  ipcMain.handle('get-captured-audio-files', async () => {
+  ipcMain.handle("get-captured-audio-files", async () => {
     // Return empty array since files are handled in renderer
     return [];
   });
 
-  ipcMain.handle('get-audio-devices', async () => {
+  ipcMain.handle("get-audio-devices", async () => {
     // Return empty array since devices are handled in renderer
     return [];
   });
 
-  ipcMain.handle('save-audio-file', async (event, filename: string, audioData: number[]) => {
-    try {
-      console.log(`Saving audio file: ${filename}`);
-      
-      // Import fs and path for file operations
-      const fs = require('fs');
-      const path = require('path');
-      
-      // Create audio directory in user data folder
-      const audioDir = path.join(app.getPath("userData"), "audio");
-      if (!fs.existsSync(audioDir)) {
-        fs.mkdirSync(audioDir, { recursive: true });
+  ipcMain.handle(
+    "save-audio-file",
+    async (event, filename: string, audioData: number[]) => {
+      try {
+        console.log(`Saving audio file: ${filename}`);
+
+        // Import fs and path for file operations
+        const fs = require("fs");
+        const path = require("path");
+
+        // Create audio directory in user data folder
+        const audioDir = path.join(app.getPath("userData"), "audio");
+        if (!fs.existsSync(audioDir)) {
+          fs.mkdirSync(audioDir, { recursive: true });
+        }
+
+        // Create full file path
+        const filePath = path.join(audioDir, filename);
+
+        // Convert audio data back to Buffer and write to file
+        const buffer = Buffer.from(audioData);
+        fs.writeFileSync(filePath, buffer);
+
+        console.log(`Audio file saved successfully: ${filePath}`);
+
+        return { success: true, filePath };
+      } catch (error) {
+        console.error("Error saving audio file:", error);
+        return { success: false, error: error.message };
       }
-      
-      // Create full file path
-      const filePath = path.join(audioDir, filename);
-      
-      // Convert audio data back to Buffer and write to file
-      const buffer = Buffer.from(audioData);
-      fs.writeFileSync(filePath, buffer);
-      
-      console.log(`Audio file saved successfully: ${filePath}`);
-      
-      return { success: true, filePath };
-    } catch (error) {
-      console.error('Error saving audio file:', error);
-      return { success: false, error: error.message };
     }
-  });
-
-
+  );
 
   // Permissions IPC handlers
-  ipcMain.handle('check-screen-recording-permission', async () => {
+  ipcMain.handle("check-screen-recording-permission", async () => {
     return await permissionsService.checkScreenRecordingPermission();
   });
 
-  ipcMain.handle('check-microphone-permission', async () => {
+  ipcMain.handle("check-microphone-permission", async () => {
     return await permissionsService.checkMicrophonePermission();
   });
 
-  ipcMain.handle('request-screen-recording-permission', async () => {
+  ipcMain.handle("request-screen-recording-permission", async () => {
     return await permissionsService.requestScreenRecordingPermission();
   });
 
-  ipcMain.handle('request-microphone-permission', async () => {
+  ipcMain.handle("request-microphone-permission", async () => {
     return await permissionsService.requestMicrophonePermission();
   });
 
-  ipcMain.handle('request-all-permissions', async () => {
+  ipcMain.handle("request-all-permissions", async () => {
     return await permissionsService.requestAllPermissions();
   });
 
-  ipcMain.handle('check-all-permissions', async () => {
+  ipcMain.handle("check-all-permissions", async () => {
     return await permissionsService.checkAllPermissions();
   });
 
-  ipcMain.handle('has-all-permissions', async () => {
+  ipcMain.handle("has-all-permissions", async () => {
     return await permissionsService.hasAllPermissions();
   });
 
-  ipcMain.handle('attempt-screen-recording-permission', async () => {
+  ipcMain.handle("attempt-screen-recording-permission", async () => {
     return await permissionsService.attemptScreenRecordingPermission();
   });
+
+  // OpenAI API key management IPC handlers
+  ipcMain.handle("get-openai-api-key", () => {
+    return getOpenAIAPIKey();
+  });
+
+  ipcMain.handle("has-openai-api-key", () => {
+    return hasOpenAIAPIKey();
+  });
+
+  ipcMain.handle("initialize-openai-client", async () => {
+    return await initializeOpenAIClient();
+  });
+
+  // OpenAI response generation IPC handlers
+  ipcMain.handle(
+    "generate-openai-response",
+    async (event, context: string, prompt: string) => {
+      try {
+        console.log("Generating OpenAI response...");
+        const response = await generateResponse(context, prompt);
+        return { success: true, response };
+      } catch (error) {
+        console.error("Error generating OpenAI response:", error);
+        return { success: false, error: error.message };
+      }
+    }
+  );
+
+  ipcMain.handle(
+    "generate-openai-streaming-response",
+    async (event, context: string, prompt: string) => {
+      try {
+        console.log("Generating OpenAI streaming response...");
+        const responseChunks: string[] = [];
+
+        for await (const chunk of generateStreamingResponse(context, prompt)) {
+          responseChunks.push(chunk);
+        }
+
+        return { success: true, response: responseChunks.join("") };
+      } catch (error) {
+        console.error("Error generating OpenAI streaming response:", error);
+        return { success: false, error: error.message };
+      }
+    }
+  );
 };
 
 // This method will be called when Electron has finished
